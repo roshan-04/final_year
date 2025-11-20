@@ -2,17 +2,84 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
+  const [touched, setTouched] = useState<{
+    email?: boolean;
+    password?: boolean;
+  }>({});
+
+  const validateEmail = (email: string): string | undefined => {
+    if (!email.trim()) {
+      return "Email is required";
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return "Please enter a valid email address";
+    }
+    return undefined;
+  };
+
+  const validatePassword = (password: string): string | undefined => {
+    if (!password.trim()) {
+      return "Password is required";
+    }
+    if (password.length < 6) {
+      return "Password must be at least 6 characters";
+    }
+    return undefined;
+  };
+
+  const handleBlur = (field: "email" | "password") => {
+    setTouched({ ...touched, [field]: true });
+    if (field === "email") {
+      const error = validateEmail(formData.email);
+      setErrors({ ...errors, email: error });
+    } else if (field === "password") {
+      const error = validatePassword(formData.password);
+      setErrors({ ...errors, password: error });
+    }
+  };
+
+  const handleChange = (field: "email" | "password", value: string) => {
+    setFormData({ ...formData, [field]: value });
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: undefined });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate all fields
+    const emailError = validateEmail(formData.email);
+    const passwordError = validatePassword(formData.password);
+
+    const newErrors: { email?: string; password?: string } = {};
+    if (emailError) newErrors.email = emailError;
+    if (passwordError) newErrors.password = passwordError;
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setTouched({ email: true, password: true });
+      return;
+    }
+
+    // If validation passes, navigate to dashboard
     console.log("Form submitted:", formData);
+    router.push("/dashboard");
   };
 
   return (
@@ -51,13 +118,18 @@ export default function LoginPage() {
                 type="email"
                 id="email"
                 value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
+                onChange={(e) => handleChange("email", e.target.value)}
+                onBlur={() => handleBlur("email")}
                 placeholder="example.email@gmail.com"
-                className="w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                required
+                className={`w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 text-sm ${
+                  errors.email && touched.email
+                    ? "focus:ring-red-500 ring-2 ring-red-500"
+                    : "focus:ring-primary"
+                }`}
               />
+              {errors.email && touched.email && (
+                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+              )}
             </div>
 
             {/* Password Field */}
@@ -73,12 +145,14 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   id="password"
                   value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
+                  onChange={(e) => handleChange("password", e.target.value)}
+                  onBlur={() => handleBlur("password")}
                   placeholder="Enter your password"
-                  className="w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary pr-12 text-sm"
-                  required
+                  className={`w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 pr-12 text-sm ${
+                    errors.password && touched.password
+                      ? "focus:ring-red-500 ring-2 ring-red-500"
+                      : "focus:ring-primary"
+                  }`}
                 />
                 <button
                   type="button"
@@ -122,6 +196,9 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
+              {errors.password && touched.password && (
+                <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+              )}
             </div>
 
             {/* Forgot Password Link */}

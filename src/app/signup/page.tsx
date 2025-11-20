@@ -2,18 +2,114 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function SignupPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     phone: "",
     password: "",
   });
+  const [errors, setErrors] = useState<{
+    email?: string;
+    phone?: string;
+    password?: string;
+  }>({});
+  const [touched, setTouched] = useState<{
+    email?: boolean;
+    phone?: boolean;
+    password?: boolean;
+  }>({});
+
+  const validateEmail = (email: string): string | undefined => {
+    if (!email.trim()) {
+      return "Email is required";
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return "Please enter a valid email address";
+    }
+    return undefined;
+  };
+
+  const validatePhone = (phone: string): string | undefined => {
+    if (!phone.trim()) {
+      return "Phone number is required";
+    }
+    // Remove any non-digit characters for validation
+    const digitsOnly = phone.replace(/\D/g, "");
+    if (digitsOnly.length < 10) {
+      return "Phone number must be at least 10 digits";
+    }
+    if (!/^\d+$/.test(digitsOnly)) {
+      return "Phone number must contain only digits";
+    }
+    return undefined;
+  };
+
+  const validatePassword = (password: string): string | undefined => {
+    if (!password.trim()) {
+      return "Password is required";
+    }
+    if (password.length < 8) {
+      return "Password must be at least 8 characters";
+    }
+    return undefined;
+  };
+
+  const handleBlur = (field: "email" | "phone" | "password") => {
+    setTouched({ ...touched, [field]: true });
+    if (field === "email") {
+      const error = validateEmail(formData.email);
+      setErrors({ ...errors, email: error });
+    } else if (field === "phone") {
+      const error = validatePhone(formData.phone);
+      setErrors({ ...errors, phone: error });
+    } else if (field === "password") {
+      const error = validatePassword(formData.password);
+      setErrors({ ...errors, password: error });
+    }
+  };
+
+  const handleChange = (
+    field: "email" | "phone" | "password",
+    value: string
+  ) => {
+    setFormData({ ...formData, [field]: value });
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors({ ...errors, [field]: undefined });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validate all fields
+    const emailError = validateEmail(formData.email);
+    const phoneError = validatePhone(formData.phone);
+    const passwordError = validatePassword(formData.password);
+
+    const newErrors: {
+      email?: string;
+      phone?: string;
+      password?: string;
+    } = {};
+    if (emailError) newErrors.email = emailError;
+    if (phoneError) newErrors.phone = phoneError;
+    if (passwordError) newErrors.password = passwordError;
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setTouched({ email: true, phone: true, password: true });
+      return;
+    }
+
+    // If validation passes, navigate to dashboard
     console.log("Form submitted:", formData);
+    router.push("/dashboard");
   };
 
   return (
@@ -52,13 +148,18 @@ export default function SignupPage() {
                 type="email"
                 id="email"
                 value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
+                onChange={(e) => handleChange("email", e.target.value)}
+                onBlur={() => handleBlur("email")}
                 placeholder="example.email@gmail.com"
-                className="w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                required
+                className={`w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 text-sm ${
+                  errors.email && touched.email
+                    ? "focus:ring-red-500 ring-2 ring-red-500"
+                    : "focus:ring-primary"
+                }`}
               />
+              {errors.email && touched.email && (
+                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+              )}
             </div>
 
             {/* Phone Number Field */}
@@ -75,17 +176,24 @@ export default function SignupPage() {
                   <option value="+44">🇬🇧</option>
                   <option value="+91">🇮🇳</option>
                 </select>
-                <input
-                  type="tel"
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(e) =>
-                    setFormData({ ...formData, phone: e.target.value })
-                  }
-                  placeholder="0123456789"
-                  className="flex-1 px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                  required
-                />
+                <div className="flex-1">
+                  <input
+                    type="tel"
+                    id="phone"
+                    value={formData.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    onBlur={() => handleBlur("phone")}
+                    placeholder="0123456789"
+                    className={`w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 text-sm ${
+                      errors.phone && touched.phone
+                        ? "focus:ring-red-500 ring-2 ring-red-500"
+                        : "focus:ring-primary"
+                    }`}
+                  />
+                  {errors.phone && touched.phone && (
+                    <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -102,13 +210,14 @@ export default function SignupPage() {
                   type={showPassword ? "text" : "password"}
                   id="password"
                   value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
+                  onChange={(e) => handleChange("password", e.target.value)}
+                  onBlur={() => handleBlur("password")}
                   placeholder="Enter at least 8+ characters"
-                  className="w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary pr-12 text-sm"
-                  required
-                  minLength={8}
+                  className={`w-full px-4 py-2.5 bg-gray-100 border-0 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 pr-12 text-sm ${
+                    errors.password && touched.password
+                      ? "focus:ring-red-500 ring-2 ring-red-500"
+                      : "focus:ring-primary"
+                  }`}
                 />
                 <button
                   type="button"
@@ -152,6 +261,9 @@ export default function SignupPage() {
                   )}
                 </button>
               </div>
+              {errors.password && touched.password && (
+                <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+              )}
             </div>
 
             {/* Submit Button */}

@@ -26,12 +26,12 @@ export default function DashboardPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const menuItems = [
-    { id: "dashboard", label: "Dashboard" },
-    { id: "portfolio", label: "Portfolio" },
-    { id: "history", label: "History" },
-    { id: "analyze", label: "Analyze Stocks" },
-    { id: "sentiments", label: "Test Sentiments" },
-    { id: "chatbot", label: "Chatbot" },
+    { id: "dashboard", label: "Dashboard", href: "/dashboard" },
+    { id: "portfolio", label: "Portfolio", href: "/Portfolio" },
+    { id: "history", label: "History", href: "/History" },
+    { id: "analyze", label: "Analyze Stocks", href: "/AnalyzeStocks" },
+    { id: "sentiments", label: "Test Sentiments", href: "/dashboard" },
+    { id: "chatbot", label: "Chatbot", href: "/chatbot" },
   ];
 
   const newsArticles = [
@@ -616,19 +616,20 @@ export default function DashboardPage() {
         >
           <nav className="space-y-3">
             {menuItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full text-left px-6 py-3 rounded-lg transition ${
-                  activeTab === item.id
-                    ? "bg-primary text-white font-medium"
-                    : isDarkMode
-                    ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                {item.label}
-              </button>
+              <Link key={item.id} href={item.href} className="block">
+                <button
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full text-left px-6 py-3 rounded-lg transition ${
+                    activeTab === item.id
+                      ? "bg-primary text-white font-medium"
+                      : isDarkMode
+                      ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              </Link>
             ))}
           </nav>
         </aside>

@@ -25,12 +25,12 @@ export default function ChatbotPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const menuItems = [
-    { id: "dashboard", label: "Dashboard" },
-    { id: "portfolio", label: "Portfolio" },
-    { id: "history", label: "History" },
-    { id: "analyze", label: "Analyze Stocks" },
-    { id: "sentiments", label: "Test Sentiments" },
-    { id: "chatbot", label: "Chatbot" },
+    { id: "dashboard", label: "Dashboard", href: "/dashboard" },
+    { id: "portfolio", label: "Portfolio", href: "/Portfolio" },
+    { id: "history", label: "History", href: "/History" },
+    { id: "analyze", label: "Analyze Stocks", href: "/AnalyzeStocks" },
+    { id: "sentiments", label: "Test Sentiments", href: "/dashboard" },
+    { id: "chatbot", label: "Chatbot", href: "/chatbot" },
   ];
 
   const scrollToBottom = () => {
@@ -109,10 +109,7 @@ export default function ChatbotPage() {
         <aside className="w-64 bg-white border-r border-gray-200 min-h-[calc(100vh-73px)] p-6">
           <nav className="space-y-3">
             {menuItems.map((item) => (
-              <Link
-                key={item.id}
-                href={item.id === "chatbot" ? "/chatbot" : "/dashboard"}
-              >
+              <Link key={item.id} href={item.href} className="block">
                 <button
                   onClick={() => setActiveTab(item.id)}
                   className={`w-full text-left px-6 py-3 rounded-lg transition ${
