@@ -3,17 +3,10 @@
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 
-interface Message {
-  id: number;
-  role: "user" | "assistant";
-  content: string;
-  timestamp: Date;
-}
-
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState([
     {
       id: 1,
       role: "assistant",
@@ -23,7 +16,7 @@ export default function DashboardPage() {
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef(null);
 
   const menuItems = [
     { id: "dashboard", label: "Dashboard", href: "/dashboard" },
@@ -62,11 +55,11 @@ export default function DashboardPage() {
     }
   }, [messages, activeTab]);
 
-  const handleChatSubmit = async (e: React.FormEvent) => {
+  const handleChatSubmit = async (e) => {
     e.preventDefault();
     if (!inputValue.trim()) return;
 
-    const userMessage: Message = {
+    const userMessage = {
       id: messages.length + 1,
       role: "user",
       content: inputValue,
@@ -78,7 +71,7 @@ export default function DashboardPage() {
     setIsTyping(true);
 
     setTimeout(() => {
-      const assistantMessage: Message = {
+      const assistantMessage = {
         id: messages.length + 2,
         role: "assistant",
         content: `Based on current market analysis, I can help you with that query about "${inputValue}". This is a simulated response from the MCP server. In production, this would connect to your AI agents for real-time market analysis.`,
@@ -354,8 +347,8 @@ export default function DashboardPage() {
                         message.role === "user"
                           ? "bg-primary text-white"
                           : isDarkMode
-                          ? "bg-gray-800 border border-gray-700 text-gray-200"
-                          : "bg-white border border-gray-200 text-gray-900"
+                            ? "bg-gray-800 border border-gray-700 text-gray-200"
+                            : "bg-white border border-gray-200 text-gray-900"
                       }`}
                     >
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">
@@ -623,8 +616,8 @@ export default function DashboardPage() {
                     activeTab === item.id
                       ? "bg-primary text-white font-medium"
                       : isDarkMode
-                      ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {item.label}

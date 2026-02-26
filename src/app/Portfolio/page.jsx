@@ -3,14 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 
-interface StockHolding {
-  id: number;
-  company: string;
-  quantity: number;
-  boughtFor: number;
-  currentValue: number;
-}
-
 export default function PortfolioPage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -23,7 +15,7 @@ export default function PortfolioPage() {
     { id: "chatbot", label: "Chatbot", href: "/chatbot" },
   ];
 
-  const stockHoldings: StockHolding[] = [
+  const stockHoldings = [
     { id: 1, company: "ITC", quantity: 11, boughtFor: 350, currentValue: 600 },
     { id: 2, company: "ITC", quantity: 11, boughtFor: 350, currentValue: 600 },
     { id: 3, company: "ITC", quantity: 11, boughtFor: 350, currentValue: 600 },
@@ -143,8 +135,8 @@ export default function PortfolioPage() {
                     item.id === "portfolio"
                       ? "bg-primary text-white font-medium"
                       : isDarkMode
-                      ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {item.label}
@@ -229,8 +221,8 @@ export default function PortfolioPage() {
                         index === 2
                           ? "bg-primary/10 border-primary"
                           : isDarkMode
-                          ? "border-gray-700 hover:bg-gray-700/50"
-                          : "border-gray-200 hover:bg-gray-50"
+                            ? "border-gray-700 hover:bg-gray-700/50"
+                            : "border-gray-200 hover:bg-gray-50"
                       }`}
                     >
                       <td className="px-6 py-4">
@@ -289,4 +281,3 @@ export default function PortfolioPage() {
     </div>
   );
 }
-

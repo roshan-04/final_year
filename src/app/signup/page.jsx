@@ -12,18 +12,10 @@ export default function SignupPage() {
     phone: "",
     password: "",
   });
-  const [errors, setErrors] = useState<{
-    email?: string;
-    phone?: string;
-    password?: string;
-  }>({});
-  const [touched, setTouched] = useState<{
-    email?: boolean;
-    phone?: boolean;
-    password?: boolean;
-  }>({});
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
 
-  const validateEmail = (email: string): string | undefined => {
+  const validateEmail = (email) => {
     if (!email.trim()) {
       return "Email is required";
     }
@@ -34,7 +26,7 @@ export default function SignupPage() {
     return undefined;
   };
 
-  const validatePhone = (phone: string): string | undefined => {
+  const validatePhone = (phone) => {
     if (!phone.trim()) {
       return "Phone number is required";
     }
@@ -49,7 +41,7 @@ export default function SignupPage() {
     return undefined;
   };
 
-  const validatePassword = (password: string): string | undefined => {
+  const validatePassword = (password) => {
     if (!password.trim()) {
       return "Password is required";
     }
@@ -59,7 +51,7 @@ export default function SignupPage() {
     return undefined;
   };
 
-  const handleBlur = (field: "email" | "phone" | "password") => {
+  const handleBlur = (field) => {
     setTouched({ ...touched, [field]: true });
     if (field === "email") {
       const error = validateEmail(formData.email);
@@ -73,10 +65,7 @@ export default function SignupPage() {
     }
   };
 
-  const handleChange = (
-    field: "email" | "phone" | "password",
-    value: string
-  ) => {
+  const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
     // Clear error when user starts typing
     if (errors[field]) {
@@ -84,7 +73,7 @@ export default function SignupPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     // Validate all fields
@@ -92,11 +81,7 @@ export default function SignupPage() {
     const phoneError = validatePhone(formData.phone);
     const passwordError = validatePassword(formData.password);
 
-    const newErrors: {
-      email?: string;
-      phone?: string;
-      password?: string;
-    } = {};
+    const newErrors = {};
     if (emailError) newErrors.email = emailError;
     if (phoneError) newErrors.phone = phoneError;
     if (passwordError) newErrors.password = passwordError;
@@ -321,7 +306,7 @@ export default function SignupPage() {
                         className="w-1.5 bg-gradient-to-t from-primary to-primary-dark rounded-t"
                         style={{ height: `${height}%` }}
                       ></div>
-                    )
+                    ),
                   )}
                 </div>
               </div>

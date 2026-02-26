@@ -3,16 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 
-interface HistoryEntry {
-  id: number;
-  referenceId: string;
-  ticker: string;
-  date: string;
-  sectorName: string;
-  outlook: "positive" | "negative" | "neutral";
-  link: string;
-}
-
 export default function HistoryPage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -25,7 +15,7 @@ export default function HistoryPage() {
     { id: "chatbot", label: "Chatbot", href: "/chatbot" },
   ];
 
-  const historyEntries: HistoryEntry[] = [
+  const historyEntries = [
     {
       id: 1,
       referenceId: "56439",
@@ -64,7 +54,7 @@ export default function HistoryPage() {
     },
   ];
 
-  const getOutlookDisplay = (outlook: string) => {
+  const getOutlookDisplay = (outlook) => {
     switch (outlook) {
       case "positive":
         return (
@@ -203,8 +193,8 @@ export default function HistoryPage() {
                     item.id === "history"
                       ? "bg-primary text-white font-medium"
                       : isDarkMode
-                      ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {item.label}
@@ -335,7 +325,9 @@ export default function HistoryPage() {
                       >
                         {entry.sectorName}
                       </td>
-                      <td className="px-6 py-4">{getOutlookDisplay(entry.outlook)}</td>
+                      <td className="px-6 py-4">
+                        {getOutlookDisplay(entry.outlook)}
+                      </td>
                       <td className="px-6 py-4">
                         <a
                           href={entry.link}
@@ -371,4 +363,3 @@ export default function HistoryPage() {
     </div>
   );
 }
-

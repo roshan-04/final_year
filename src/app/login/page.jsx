@@ -11,16 +11,10 @@ export default function LoginPage() {
     email: "",
     password: "",
   });
-  const [errors, setErrors] = useState<{
-    email?: string;
-    password?: string;
-  }>({});
-  const [touched, setTouched] = useState<{
-    email?: boolean;
-    password?: boolean;
-  }>({});
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
 
-  const validateEmail = (email: string): string | undefined => {
+  const validateEmail = (email) => {
     if (!email.trim()) {
       return "Email is required";
     }
@@ -31,7 +25,7 @@ export default function LoginPage() {
     return undefined;
   };
 
-  const validatePassword = (password: string): string | undefined => {
+  const validatePassword = (password) => {
     if (!password.trim()) {
       return "Password is required";
     }
@@ -41,7 +35,7 @@ export default function LoginPage() {
     return undefined;
   };
 
-  const handleBlur = (field: "email" | "password") => {
+  const handleBlur = (field) => {
     setTouched({ ...touched, [field]: true });
     if (field === "email") {
       const error = validateEmail(formData.email);
@@ -52,7 +46,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleChange = (field: "email" | "password", value: string) => {
+  const handleChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
     // Clear error when user starts typing
     if (errors[field]) {
@@ -60,14 +54,14 @@ export default function LoginPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    
+
     // Validate all fields
     const emailError = validateEmail(formData.email);
     const passwordError = validatePassword(formData.password);
 
-    const newErrors: { email?: string; password?: string } = {};
+    const newErrors = {};
     if (emailError) newErrors.email = emailError;
     if (passwordError) newErrors.password = passwordError;
 
@@ -218,7 +212,7 @@ export default function LoginPage() {
 
             {/* Signup Link */}
             <p className="text-center text-gray-600">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link
                 href="/signup"
                 className="text-primary font-semibold hover:underline"
@@ -263,7 +257,7 @@ export default function LoginPage() {
                         className="w-1.5 bg-gradient-to-t from-primary to-primary-dark rounded-t"
                         style={{ height: `${height}%` }}
                       ></div>
-                    )
+                    ),
                   )}
                 </div>
               </div>

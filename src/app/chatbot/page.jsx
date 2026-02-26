@@ -3,16 +3,9 @@
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 
-interface Message {
-  id: number;
-  role: "user" | "assistant";
-  content: string;
-  timestamp: Date;
-}
-
 export default function ChatbotPage() {
   const [activeTab, setActiveTab] = useState("chatbot");
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState([
     {
       id: 1,
       role: "assistant",
@@ -22,7 +15,7 @@ export default function ChatbotPage() {
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef(null);
 
   const menuItems = [
     { id: "dashboard", label: "Dashboard", href: "/dashboard" },
@@ -41,11 +34,11 @@ export default function ChatbotPage() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!inputValue.trim()) return;
 
-    const userMessage: Message = {
+    const userMessage = {
       id: messages.length + 1,
       role: "user",
       content: inputValue,
@@ -58,7 +51,7 @@ export default function ChatbotPage() {
 
     // Simulate AI response
     setTimeout(() => {
-      const assistantMessage: Message = {
+      const assistantMessage = {
         id: messages.length + 2,
         role: "assistant",
         content: `Based on current market analysis, I can help you with that query about "${inputValue}". This is a simulated response from the MCP server. In production, this would connect to your AI agents for real-time market analysis.`,
